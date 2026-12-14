@@ -44,3 +44,6 @@ IMAGE_COLLECTION = "mkdocs_images"
 MAX_CHUNK_CHARS = 1500   # nomic-embed-text handles ~2k tokens; 1500 chars is ~400 tokens
 MIN_CHUNK_CHARS = 200    # smaller sections get merged into the next one
 TOP_K = 4
+
+# Agent: after this many rounds of tool calls in one turn, the model must answer with what it has
+MAX_TOOL_ROUNDS = int(os.getenv("MAX_TOOL_ROUNDS", "4"))

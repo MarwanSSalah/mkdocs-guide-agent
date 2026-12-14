@@ -2,7 +2,7 @@
 
     START -> agent --(tool calls?)--> tools -> agent ... --(no tool calls)--> END
 """
-from langchain_core.messages import HumanMessage, SystemMessage, trim_messages
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, trim_messages
 from langchain_ollama import ChatOllama
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import START, MessagesState, StateGraph
@@ -41,14 +41,36 @@ def default_llm():
                       temperature=0, reasoning=False, num_ctx=8192)
 
 
-def build_agent(llm=None, tools=TOOLS):
-    llm_with_tools = (llm or default_llm()).bind_tools(tools)
+FINAL_ANSWER = ("\n\nYou have already used the tools several times for this question. Do not call any "
+                "more tools: answer now from the tool results above, and say what is missing if they "
+                "don't fully answer the question.")
+
+
+def tool_rounds(messages) -> int:
+    """How many times the model has called tools since the user's last message."""
+    last_human = max((i for i, m in enumerate(messages) if m.type == "human"), default=-1)
+    return sum(1 for m in messages[last_human + 1:] if m.type == "ai" and m.tool_calls)
+
+
+def build_agent(llm=None, tools=TOOLS, max_tool_rounds=config.MAX_TOOL_ROUNDS):
+    llm = llm or default_llm()
+    llm_with_tools = llm.bind_tools(tools)
+    try:   # same tool schemas, but the API is told not to call any (OpenAI/Groq "tool_choice")
+        llm_final = llm.bind_tools(tools, tool_choice="none")
+    except Exception:
+        llm_final = llm
 
     def agent(state: MessagesState):
         # context management: keep the newest ~5000 tokens of history, starting on a user turn
         history = trim_messages(state["messages"], max_tokens=5000, token_counter=approx_tokens,
                                 strategy="last", start_on="human")
-        return {"messages": [llm_with_tools.invoke([SystemMessage(SYSTEM)] + history)]}
+        if tool_rounds(state["messages"]) < max_tool_rounds:
+            return {"messages": [llm_with_tools.invoke([SystemMessage(SYSTEM)] + history)]}
+        # Loop guard: small or eager models can keep searching forever. Force a final answer.
+        reply = llm_final.invoke([SystemMessage(SYSTEM + FINAL_ANSWER)] + history)
+        if reply.tool_calls:   # the model ignored the instruction: drop the calls so the graph ends
+            reply = AIMessage(reply.content or "I couldn't find a complete answer in the MkDocs docs.")
+        return {"messages": [reply]}
 
     builder = StateGraph(MessagesState)
     builder.add_node("agent", agent)

@@ -142,6 +142,7 @@ Each chunk keeps metadata: `source` file, `section` breadcrumb and a `url` to th
 - `tools_condition` routes to `tools` when the model asks for a tool, otherwise to `END`. `tools -> agent` is the loop, so the agent can search, then check the time, then answer.
 - **Short-term memory:** `InMemorySaver` checkpointer, one `thread_id` per conversation.
 - **Context management:** `trim_messages` keeps the newest ~5000 tokens of history.
+- **Loop guard:** after 4 rounds of tool calls in one turn (`MAX_TOOL_ROUNDS`), the agent node calls the model with tools disabled and an instruction to answer from what it already has. Without it, an eager model can keep re-searching until LangGraph's recursion limit stops the run with an error (this happened on the "copyright line" sample).
 
 ![Agent graph](outputs/graph.png)
 

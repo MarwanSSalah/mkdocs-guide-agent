@@ -53,7 +53,11 @@ def main():
     traces = []
     for i, (need, q) in enumerate(SAMPLES, 1):
         print("agent:", q)
-        t = run_with_trace(graph, q, thread=f"sample-{i}")
+        try:
+            t = run_with_trace(graph, q, thread=f"sample-{i}")
+        except Exception as e:   # one failure (API limit, network...) shouldn't lose the other traces
+            print("  failed:", e)
+            t = {"question": q, "tool_calls": [], "answer": f"**Error:** `{type(e).__name__}: {e}`"}
         traces.append(t)
         called = ", ".join(f"`{c['tool']}({json.dumps(c['args'])})`" for c in t["tool_calls"]) or "none"
         lines.append(f"| {i} | {need} | {q} | {called} |")

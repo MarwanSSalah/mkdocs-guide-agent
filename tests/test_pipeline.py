@@ -122,6 +122,25 @@ def test_end_to_end(fake_models):
     assert "agent" in mermaid and "tools" in mermaid
 
 
+def test_loop_guard_forces_an_answer():
+    """A model that always wants another tool call must still end with an answer."""
+    from langchain_core.tools import tool
+
+    from guide_agent.agent import build_agent, run_with_trace
+
+    @tool
+    def ping(x: str) -> str:
+        """Test tool."""
+        return "pong"
+
+    calls = (AIMessage("", tool_calls=[{"name": "ping", "args": {"x": str(i)}, "id": f"p{i}"}])
+             for i in range(100))
+    graph = build_agent(llm=ToolFakeChat(messages=calls), tools=[ping], max_tool_rounds=3)
+    t = run_with_trace(graph, "loop forever")
+    assert len(t["tool_calls"]) == 3     # the 4th call was dropped by the guard
+    assert t["answer"]                   # and the turn still ends with an answer
+
+
 def test_get_time_bad_timezone():
     from guide_agent.tools import get_time
     assert "Unknown timezone" in get_time.invoke({"timezone": "Africa/Lisbon"})
