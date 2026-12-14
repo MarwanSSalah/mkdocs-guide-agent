@@ -1,0 +1,12 @@
+graph TD;
+	__start__([__start__]):::first
+	agent(agent<br/><small>qwen3:4b-instruct + system prompt</small>)
+	tools(tools<br/><small>search_mkdocs_docs, get_time</small>)
+	__end__([__end__]):::last
+	__start__ --> agent;
+	agent -. no tool calls .-> __end__;
+	agent -. tool calls .-> tools;
+	tools --> agent;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

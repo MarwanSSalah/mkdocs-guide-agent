@@ -1,0 +1,13 @@
+langgraph>=1.0
+langchain-core>=1.0
+langchain-ollama>=1.0
+langchain-openai>=1.0       # cloud backend: Groq's OpenAI-compatible API
+langchain-chroma>=1.0
+chromadb>=1.0
+numpy
+pillow
+tzdata                       # timezone database for get_time (Windows has none built in)
+streamlit>=1.40
+sentence-transformers>=3.0   # bonus 1: CLIP image embeddings
+fastembed                    # cloud backend: nomic-embed-text v1.5 in-process (ONNX)
+pytest
