@@ -14,13 +14,13 @@ IMG_DIR = MKDOCS_REPO / "docs" / "img"
 #   "ollama" (default): everything local through Ollama.
 #   "cloud": for hosts without Ollama (the Streamlit Community Cloud demo). The chat model runs
 #            on Groq's free OpenAI-compatible API; the same nomic-embed-text v1.5 model runs
-#            in-process through sentence-transformers. Picked automatically when GROQ_API_KEY is set.
+#            in-process through fastembed (ONNX). Picked automatically when GROQ_API_KEY is set.
 BACKEND = os.getenv("BACKEND") or ("cloud" if os.getenv("GROQ_API_KEY") else "ollama")
 CLOUD = BACKEND == "cloud"
 
 # Models
 if CLOUD:
-    CHAT_MODEL = os.getenv("CHAT_MODEL", "openai/gpt-oss-20b")
+    CHAT_MODEL = os.getenv("CHAT_MODEL", "openai/gpt-oss-120b")
     EMBED_MODEL = os.getenv("EMBED_MODEL", "nomic-ai/nomic-embed-text-v1.5")
 else:
     CHAT_MODEL = os.getenv("CHAT_MODEL", "qwen3:4b-instruct")

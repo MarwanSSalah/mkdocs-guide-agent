@@ -6,7 +6,7 @@ Top 4 chunks from Chroma (cosine similarity, higher is better) for each question
 
 *Needs: Docs only*
 
-```text
+~~~~text
 [1] Writing your docs > File layout > Configure Pages and Navigation
 source: user-guide/writing-your-docs.md | https://www.mkdocs.org/user-guide/writing-your-docs/#configure-pages-and-navigation | score 0.745
 
@@ -172,13 +172,13 @@ pages will be "hidden" unless linked to directly.
 Related screenshots:
 IMAGE: docs/img/color_mode_toggle_menu.png | score 0.275 | shows: color mode toggle menu | used in: user-guide/choosing-your-theme.md
 IMAGE: docs/img/search.png | score 0.258 | shows: Screenshot | used in: getting-started.md
-```
+~~~~
 
 ## How do I deploy my docs to GitHub Pages?
 
 *Needs: Docs only*
 
-```text
+~~~~text
 [1] Deploying your docs > GitHub Pages > Project Pages
 source: user-guide/deploying-your-docs.md | https://www.mkdocs.org/user-guide/deploying-your-docs/#project-pages | score 0.833
 
@@ -300,15 +300,15 @@ documentation on Troubleshooting custom domains.
 Related screenshots:
 IMAGE: docs/img/color_mode_toggle_menu.png | score 0.298 | shows: color mode toggle menu | used in: user-guide/choosing-your-theme.md
 IMAGE: docs/img/mkdocs_theme_light_mode.png | score 0.279 | shows: MkDocs theme in light mode | used in: user-guide/choosing-your-theme.md
-```
+~~~~
 
 ## How do I let users switch between light and dark mode in the mkdocs theme?
 
 *Needs: Docs + screenshot*
 
-```text
+~~~~text
 [1] Choosing your Theme > mkdocs
-source: user-guide/choosing-your-theme.md | https://www.mkdocs.org/user-guide/choosing-your-theme/#mkdocs | score 0.854
+source: user-guide/choosing-your-theme.md | https://www.mkdocs.org/user-guide/choosing-your-theme/#mkdocs | score 0.792
 
 Choosing your Theme > mkdocs
 
@@ -348,7 +348,7 @@ the name of the desired style when in `light` mode. Default: `github`.
 ---
 
 [2] Choosing your Theme
-source: user-guide/choosing-your-theme.md | https://www.mkdocs.org/user-guide/choosing-your-theme/ | score 0.750
+source: user-guide/choosing-your-theme.md | https://www.mkdocs.org/user-guide/choosing-your-theme/ | score 0.681
 
 Choosing your Theme
 
@@ -369,62 +369,84 @@ theme:
 
 ---
 
-[3] Choosing your Theme > mkdocs
-source: user-guide/choosing-your-theme.md | https://www.mkdocs.org/user-guide/choosing-your-theme/#mkdocs | score 0.727
+[3] Customizing Your Theme > Using the theme custom_dir
+source: user-guide/customizing-your-theme.md | https://www.mkdocs.org/user-guide/customizing-your-theme/#using-the-theme-custom_dir | score 0.666
 
-Choosing your Theme > mkdocs
+Customizing Your Theme > Using the theme custom_dir
+
+The `theme.custom_dir` configuration option can be used to point
+to a directory of files which override the files in a parent theme. The parent
+theme would be the theme defined in the `theme.name` configuration
+option. Any file in the `custom_dir` with the same name as a file in the
+parent theme will replace the file of the same name in the parent theme. Any
+additional files in the `custom_dir` will be added to the parent theme. The
+contents of the `custom_dir` should mirror the directory structure of the
+parent theme. You may include templates, JavaScript files, CSS files, images,
+fonts, or any other media included in a theme.
+
+NOTE:
+For this to work, the `theme.name` setting must be set to a known
+installed theme. If the `name` setting is instead set to `null` (or not
+defined), then there is no theme to override and the contents of the
+`custom_dir` must be a complete, standalone theme. See the Theme
+Developer Guide for more information.
+
+For example, the mkdocs theme (browse source), contains the following
+directory structure (in part):
+
+
+```text
+- css\
+- fonts\
+- img\
+  - favicon.ico
+  - grid.png
+- js\
+- 404.html
+- base.html
+- content.html
+- nav-sub.html
+- nav.html
+- toc.html
+```
+
+
+To override any of the files contained in that theme, create a new directory
+next to your `docs_dir`:
+
+
+```bash
+mkdir custom_theme
+```
+
+
+And then point your `mkdocs.yml` configuration file at the new directory:
+
 
 ```yaml
 theme:
   name: mkdocs
-  shortcuts:
-    help: 191    # ?
-    next: 78     # n
-    previous: 80 # p
-    search: 83   # s
+  custom_dir: custom_theme/
 ```
-
-
-All values must be numeric key codes. It is best to use keys that are
-available on all keyboards. You may use https://keycode.info/ to determine
-the key code for a given key.
-
-*   **`help`**: Display a help modal that lists the keyboard shortcuts.
-    Default: `191` (&quest;)
-
-*   **`next`**: Navigate to the "next" page. Default: `78` (n)
-
-*   **`previous`**: Navigate to the "previous" page. Default: `80` (p)
-
-*   **`search`**: Display the search modal. Default: `83` (s)
-
-*   **`navigation_depth`**: The maximum depth of the navigation tree in the
-sidebar. Default: `2`.
-
-*   **`locale`**: The locale (language/location) used to
-build the theme. If your locale is not yet supported, it will fall back
-to the default.
-
-The following locales are supported by this theme:
-
-* `en`: English (default)
-* (see the list of existing directories `mkdocs/themes/mkdocs/locales/*/`)
-
-See the guide on localizing your theme for more information.
 
 ---
 
-[4] Choosing your Theme > mkdocs
-source: user-guide/choosing-your-theme.md | https://www.mkdocs.org/user-guide/choosing-your-theme/#mkdocs | score 0.701
+[4] Choosing your Theme > readthedocs
+source: user-guide/choosing-your-theme.md | https://www.mkdocs.org/user-guide/choosing-your-theme/#readthedocs | score 0.658
 
-Choosing your Theme > mkdocs
+Choosing your Theme > readthedocs
 
-*   **`hljs_style`**: The highlight.js library provides many different styles
-(color variations) for highlighting source code in code blocks. Set this to
-the name of the desired style when in `light` mode. Default: `github`.
+A clone of the default theme used by the Read the Docs service, which offers
+the same restricted feature set as its parent theme. Like its parent theme, only
+two levels of navigation are supported.
 
-*   **`hljs_style_dark`**: Set this to the name of the desired highlight.js
-style when in `dark` mode. Default: `github_dark`.
+(screenshot: ReadTheDocs)
+
+In addition to the default theme configuration options, the `readthedocs`
+theme supports the following options:
+
+*   **`highlightjs`**: Enables highlighting of source code in code blocks using
+the highlight.js JavaScript library. Default: `True`.
 
 *   **`hljs_languages`**: By default, highlight.js only supports 23 common
 languages. List additional languages here to include support for them.
@@ -432,7 +454,7 @@ languages. List additional languages here to include support for them.
 
 ```yaml
 theme:
-  name: mkdocs
+  name: readthedocs
   highlightjs: true
   hljs_languages:
     - yaml
@@ -441,7 +463,6 @@ theme:
 
 
 *   **`analytics`**: Defines configuration options for an analytics service.
-Currently, only Google Analytics v4 is supported via the `gtag` option.
 
 *   **`gtag`**: To enable Google Analytics, set to a Google Analytics v4
 tracking ID, which uses the `G-` format. See Google's documentation to
@@ -451,40 +472,29 @@ Upgrade to a Google Analytics 4 property.
 
 ```yaml
 theme:
-  name: mkdocs
+  name: readthedocs
   analytics:
     gtag: G-ABC123
 ```
 
 
     When set to the default (`null`) Google Analytics is disabled for the
-    site.
 
-*   **`shortcuts`**: Defines keyboard shortcut keys.
-
-
-```yaml
-theme:
-  name: mkdocs
-  shortcuts:
-    help: 191    # ?
-    next: 78     # n
-    previous: 80 # p
-    search: 83   # s
-```
+*   **`anonymize_ip`**: To enable anonymous IP address for Google Analytics,
+    set this to `True`. Default: `False`.
 
 ---
 
 Related screenshots:
 IMAGE: docs/img/color_mode_toggle_menu.png | score 0.334 | shows: color mode toggle menu | used in: user-guide/choosing-your-theme.md
 IMAGE: docs/img/mkdocs_theme_dark_mode.png | score 0.305 | shows: MkDocs theme in dark mode | used in: user-guide/choosing-your-theme.md
-```
+~~~~
 
 ## What's today's date?
 
 *Needs: Time only*
 
-```text
+~~~~text
 [1] Configuration > Special YAML tags > Paths relative to the current file or site
 source: user-guide/configuration.md | https://www.mkdocs.org/user-guide/configuration/#paths-relative-to-the-current-file-or-site | score 0.548
 
@@ -589,13 +599,13 @@ some_url: https://example.com
 
 This is the first paragraph of the document.
 ```
-```
+~~~~
 
 ## What time is it in Cairo right now?
 
 *Needs: Time only*
 
-```text
+~~~~text
 [1] Choosing your Theme > mkdocs
 source: user-guide/choosing-your-theme.md | https://www.mkdocs.org/user-guide/choosing-your-theme/#mkdocs | score 0.480
 
@@ -696,60 +706,32 @@ Allows a custom default to be set without the need to pass it through the
 **default**: `'127.0.0.1:8000'`
 
 See also: site_url.
-```
+~~~~
 
 ## Give me the `copyright` line for my mkdocs.yml with the current year.
 
 *Needs: Both tools*
 
-```text
-[1] Choosing your Theme > mkdocs
-source: user-guide/choosing-your-theme.md | https://www.mkdocs.org/user-guide/choosing-your-theme/#mkdocs | score 0.758
+~~~~text
+[1] Configuration > Project information > copyright
+source: user-guide/configuration.md | https://www.mkdocs.org/user-guide/configuration/#copyright | score 0.678
 
-Choosing your Theme > mkdocs
+Configuration > Project information > copyright
 
-```yaml
-theme:
-  name: mkdocs
-  shortcuts:
-    help: 191    # ?
-    next: 78     # n
-    previous: 80 # p
-    search: 83   # s
-```
+Set the copyright information to be included in the documentation by the theme.
 
+**default**: `null`
 
-All values must be numeric key codes. It is best to use keys that are
-available on all keyboards. You may use https://keycode.info/ to determine
-the key code for a given key.
+remote_branch
+Set the remote branch to commit to when using `gh-deploy` to deploy to GitHub
+Pages. This option can be overridden by a command line option in `gh-deploy`.
 
-*   **`help`**: Display a help modal that lists the keyboard shortcuts.
-    Default: `191` (&quest;)
-
-*   **`next`**: Navigate to the "next" page. Default: `78` (n)
-
-*   **`previous`**: Navigate to the "previous" page. Default: `80` (p)
-
-*   **`search`**: Display the search modal. Default: `83` (s)
-
-*   **`navigation_depth`**: The maximum depth of the navigation tree in the
-sidebar. Default: `2`.
-
-*   **`locale`**: The locale (language/location) used to
-build the theme. If your locale is not yet supported, it will fall back
-to the default.
-
-The following locales are supported by this theme:
-
-* `en`: English (default)
-* (see the list of existing directories `mkdocs/themes/mkdocs/locales/*/`)
-
-See the guide on localizing your theme for more information.
+**default**: `gh-pages`
 
 ---
 
 [2] Writing your docs > Writing with Markdown > Meta-Data
-source: user-guide/writing-your-docs.md | https://www.mkdocs.org/user-guide/writing-your-docs/#meta-data | score 0.741
+source: user-guide/writing-your-docs.md | https://www.mkdocs.org/user-guide/writing-your-docs/#meta-data | score 0.653
 
 Writing your docs > Writing with Markdown > Meta-Data
 
@@ -789,7 +771,7 @@ style meta-data.
 ---
 
 [3] Writing your docs > Writing with Markdown > Meta-Data
-source: user-guide/writing-your-docs.md | https://www.mkdocs.org/user-guide/writing-your-docs/#meta-data | score 0.732
+source: user-guide/writing-your-docs.md | https://www.mkdocs.org/user-guide/writing-your-docs/#meta-data | score 0.644
 
 Writing your docs > Writing with Markdown > Meta-Data
 
@@ -839,7 +821,7 @@ This is the first paragraph of the document.
 ---
 
 [4] Writing your docs > Writing with Markdown > Internal links
-source: user-guide/writing-your-docs.md | https://www.mkdocs.org/user-guide/writing-your-docs/#internal-links | score 0.730
+source: user-guide/writing-your-docs.md | https://www.mkdocs.org/user-guide/writing-your-docs/#internal-links | score 0.643
 
 Writing your docs > Writing with Markdown > Internal links
 
@@ -885,13 +867,13 @@ appropriately for the rendered document.
 Related screenshots:
 IMAGE: docs/img/readthedocs.png | score 0.282 | shows: ReadTheDocs; Screenshot | used in: getting-started.md, user-guide/choosing-your-theme.md
 IMAGE: docs/img/multipage.png | score 0.281 | shows: Screenshot | used in: getting-started.md
-```
+~~~~
 
 ## Hi, what can you help me with?
 
 *Needs: No tool*
 
-```text
+~~~~text
 [1] Choosing your Theme > mkdocs
 source: user-guide/choosing-your-theme.md | https://www.mkdocs.org/user-guide/choosing-your-theme/#mkdocs | score 0.592
 
@@ -1077,15 +1059,94 @@ In older versions of MkDocs, a workaround was necessary to make this work - addi
 Related screenshots:
 IMAGE: docs/img/win-py-install.png | score 0.241 | shows: Add Python to PATH | used in: user-guide/installation.md
 IMAGE: docs/img/site-name.png | score 0.240 | shows: The site_name setting | used in: getting-started.md
-```
+~~~~
 
 ## How do I make MkDocs send me an email after every build?
 
 *Needs: Not in the docs*
 
-```text
-[1] Deploying your docs > Other Providers
-source: user-guide/deploying-your-docs.md | https://www.mkdocs.org/user-guide/deploying-your-docs/#other-providers | score 0.655
+~~~~text
+[1] Choosing your Theme > readthedocs
+source: user-guide/choosing-your-theme.md | https://www.mkdocs.org/user-guide/choosing-your-theme/#readthedocs | score 0.554
+
+Choosing your Theme > readthedocs
+
+*   **`anonymize_ip`**: To enable anonymous IP address for Google Analytics,
+    set this to `True`. Default: `False`.
+
+*   **`include_homepage_in_sidebar`**: Lists the homepage in the sidebar menu. As
+MkDocs requires that the homepage be listed in the `nav` configuration
+option, this setting allows the homepage to be included or excluded from
+the sidebar. Note that the site name/logo always links to the homepage.
+Default: `True`.
+
+*   **`prev_next_buttons_location`**: One of `bottom`, `top`, `both` , or `none`.
+Displays the “Next” and “Previous” buttons accordingly. Default: `bottom`.
+
+*   **`navigation_depth`**: The maximum depth of the navigation tree in the
+sidebar. Default: `4`.
+
+*   **`collapse_navigation`**: Only include the page section headers in the
+sidebar for the current page. Default: `True`.
+
+*   **`titles_only`**: Only include page titles in the sidebar, excluding all
+section headers for all pages. Default: `False`.
+
+*   **`sticky_navigation`**: If True, causes the sidebar to scroll with the main
+page content as you scroll the page. Default: `True`.
+
+*   **`locale`**: The locale (language/location) used to
+build the theme. If your locale is not yet supported, it will fall back
+to the default.
+
+The following locales are supported by this theme:
+
+* `en`: English (default)
+* (see the list of existing directories `mkdocs/themes/readthedocs/locales/*/`)
+
+See the guide on localizing your theme for more information.
+
+---
+
+[2] Configuration > Live Reloading > strict
+source: user-guide/configuration.md | https://www.mkdocs.org/user-guide/configuration/#strict | score 0.536
+
+Configuration > Live Reloading > strict
+
+Determines how warnings are handled. Set to `true` to halt processing when a
+warning is raised. Set to `false` to print a warning and continue processing.
+
+This is also available as a command line flag: `--strict`.
+
+**default**: `false`
+
+---
+
+[3] Deploying your docs > GitHub Pages > Custom Domains
+source: user-guide/deploying-your-docs.md | https://www.mkdocs.org/user-guide/deploying-your-docs/#custom-domains | score 0.534
+
+Deploying your docs > GitHub Pages > Custom Domains
+
+GitHub Pages includes support for using a Custom Domain for your site. In
+addition to the steps documented by GitHub, you need to take one additional step
+so that MkDocs will work with your custom domain. You need to add a `CNAME` file
+to the root of your docs_dir. The file must contain a single bare domain or
+subdomain on a single line (see MkDocs' own CNAME file as an example). You may
+create the file manually, or use GitHub's web interface to set up the custom
+domain (under Settings / Custom Domain). If you use the web interface, GitHub
+will create the `CNAME` file for you and save it to the root of your "pages"
+branch. So that the file does not get removed the next time you deploy, you need
+to copy the file to your `docs_dir`. With the file properly included in your
+`docs_dir`, MkDocs will include the file in your built site and push it to your
+"pages" branch each time you run the `gh-deploy` command.
+
+If you are having problems getting a custom domain to work, see GitHub's
+documentation on Troubleshooting custom domains.
+
+---
+
+[4] Deploying your docs > Other Providers
+source: user-guide/deploying-your-docs.md | https://www.mkdocs.org/user-guide/deploying-your-docs/#other-providers | score 0.532
 
 Deploying your docs > Other Providers
 
@@ -1122,82 +1183,7 @@ their documentation for "ftp" or "uploading site".
 
 ---
 
-[2] Choosing your Theme > mkdocs
-source: user-guide/choosing-your-theme.md | https://www.mkdocs.org/user-guide/choosing-your-theme/#mkdocs | score 0.652
-
-Choosing your Theme > mkdocs
-
-```yaml
-theme:
-  name: mkdocs
-  shortcuts:
-    help: 191    # ?
-    next: 78     # n
-    previous: 80 # p
-    search: 83   # s
-```
-
-
-All values must be numeric key codes. It is best to use keys that are
-available on all keyboards. You may use https://keycode.info/ to determine
-the key code for a given key.
-
-*   **`help`**: Display a help modal that lists the keyboard shortcuts.
-    Default: `191` (&quest;)
-
-*   **`next`**: Navigate to the "next" page. Default: `78` (n)
-
-*   **`previous`**: Navigate to the "previous" page. Default: `80` (p)
-
-*   **`search`**: Display the search modal. Default: `83` (s)
-
-*   **`navigation_depth`**: The maximum depth of the navigation tree in the
-sidebar. Default: `2`.
-
-*   **`locale`**: The locale (language/location) used to
-build the theme. If your locale is not yet supported, it will fall back
-to the default.
-
-The following locales are supported by this theme:
-
-* `en`: English (default)
-* (see the list of existing directories `mkdocs/themes/mkdocs/locales/*/`)
-
-See the guide on localizing your theme for more information.
-
----
-
-[3] Configuration > Live Reloading > dev_addr
-source: user-guide/configuration.md | https://www.mkdocs.org/user-guide/configuration/#dev_addr | score 0.652
-
-Configuration > Live Reloading > dev_addr
-
-Determines the address used when running `mkdocs serve`. Must be of the format
-`IP:PORT`.
-
-Allows a custom default to be set without the need to pass it through the
-`--dev-addr` option every time the `mkdocs serve` command is called.
-
-**default**: `'127.0.0.1:8000'`
-
-See also: site_url.
-
----
-
-[4] Deploying your docs > 404 Pages
-source: user-guide/deploying-your-docs.md | https://www.mkdocs.org/user-guide/deploying-your-docs/#404-pages | score 0.650
-
-Deploying your docs > 404 Pages
-
-When MkDocs builds the documentation it will include a 404.html file in the
-build directory. This file will be automatically used when
-deploying to GitHub but only on a custom domain. Other web
-servers may be configured to use it but the feature won't always be available.
-See the documentation for your server of choice for more information.
-
----
-
 Related screenshots:
 IMAGE: docs/img/screenshot.png | score 0.300 | shows: Screenshot; The MkDocs live server | used in: getting-started.md, user-guide/writing-your-docs.md
 IMAGE: docs/img/readthedocs.png | score 0.295 | shows: ReadTheDocs; Screenshot | used in: getting-started.md, user-guide/choosing-your-theme.md
-```
+~~~~

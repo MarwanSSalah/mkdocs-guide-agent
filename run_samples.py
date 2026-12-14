@@ -24,6 +24,7 @@ SAMPLES = [
 OUT = config.ROOT / "outputs"
 
 
+# Tool outputs contain ``` code blocks of their own, so the reports fence them with ~~~~ instead.
 def short(text: str, n: int = 600) -> str:
     return text if len(text) <= n else text[:n] + f"\n... ({len(text) - n} more chars)"
 
@@ -36,7 +37,7 @@ def main():
              f"Top {config.TOP_K} chunks from Chroma (cosine similarity, higher is better) for each question, as asked.\n"]
     for need, q in SAMPLES:
         print("retrieve:", q)
-        lines += [f"## {q}\n", f"*Needs: {need}*\n", "```text", format_results(q), "```\n"]
+        lines += [f"## {q}\n", f"*Needs: {need}*\n", "~~~~text", format_results(q), "~~~~\n"]
     (OUT / "retrieval.md").write_text("\n".join(lines), encoding="utf-8")
 
     # 6. graph
@@ -66,7 +67,7 @@ def main():
         lines += [f"## {i}. {q}\n", f"*Needs: {need}*\n"]
         for c in t["tool_calls"]:
             lines += [f"**Tool:** `{c['tool']}`  **Args:** `{json.dumps(c['args'])}`\n",
-                      "<details><summary>Tool output</summary>\n", "```text", short(c["output"]), "```", "</details>\n"]
+                      "<details><summary>Tool output</summary>\n", "~~~~text", short(c["output"]), "~~~~", "</details>\n"]
         if not t["tool_calls"]:
             lines.append("**Tools:** none\n")
         lines += ["**Final answer:**\n", t["answer"], ""]

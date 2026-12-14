@@ -131,7 +131,24 @@ Each chunk keeps metadata: `source` file, `section` breadcrumb and a `url` to th
 | No tool | Hi, what can you help me with? |
 | Not in the docs | How do I make MkDocs send me an email after every build? |
 
-<!-- After running run_samples.py, paste 1-2 examples from outputs/retrieval.md here -->
+Top 2 text chunks (cosine similarity, section name) and the screenshots CLIP returned above the 0.24 cutoff:
+
+| Question | Top text chunks | Screenshots (CLIP score) |
+|---|---|---|
+| How do I add a page to the navigation? | 0.745 Configure Pages and Navigation<br>0.713 Configure Pages and Navigation | `color_mode_toggle_menu.png` 0.275, `search.png` 0.258 |
+| How do I deploy my docs to GitHub Pages? | 0.833 Project Pages<br>0.829 Deploying your docs | `color_mode_toggle_menu.png` 0.298, `mkdocs_theme_light_mode.png` 0.279 |
+| How do I let users switch between light and dark mode in the mkdocs theme? | 0.792 mkdocs (theme)<br>0.681 Choosing your Theme | **`color_mode_toggle_menu.png` 0.334, `mkdocs_theme_dark_mode.png` 0.305** |
+| What's today's date? | 0.548 Paths relative to the current file or site<br>0.548 dev_addr | none |
+| What time is it in Cairo right now? | 0.480 mkdocs (theme)<br>0.479 Paths relative to the current file or site | none |
+| Give me the `copyright` line for my mkdocs.yml with the current year. | 0.678 copyright<br>0.653 Meta-Data | `readthedocs.png` 0.282, `multipage.png` 0.281 |
+| Hi, what can you help me with? | 0.592 mkdocs (theme)<br>0.575 Internal links | `win-py-install.png` 0.241, `site-name.png` 0.240 |
+| How do I make MkDocs send me an email after every build? | 0.554 readthedocs<br>0.536 strict | `screenshot.png` 0.300, `readthedocs.png` 0.295 |
+
+What this shows:
+
+- **Docs questions** find the right section first, at 0.68 to 0.83. **Questions the docs can't answer** (the time, small talk, email) top out at 0.48 to 0.59. That gap is why the agent can say "not in the docs" instead of inventing an answer.
+- **Screenshots:** the dark-mode question gets exactly the right two images, and they score highest. CLIP's scores are close together, though, so unrelated screenshots also pass the 0.24 cutoff for other questions (see Limits).
+- **Query cleaning:** `search_text` drops the words "mkdocs" / "mkdocs.yml" from queries (`store.clean_query`). Every chunk is about MkDocs, so the word adds nothing, but it pulled results toward the theme *named* "mkdocs". Models add it to almost every query. Before the fix, `copyright mkdocs.yml` didn't return the copyright section at all, and the agent kept searching again.
 
 ## 6. The agent
 
@@ -142,7 +159,7 @@ Each chunk keeps metadata: `source` file, `section` breadcrumb and a `url` to th
 - `tools_condition` routes to `tools` when the model asks for a tool, otherwise to `END`. `tools -> agent` is the loop, so the agent can search, then check the time, then answer.
 - **Short-term memory:** `InMemorySaver` checkpointer, one `thread_id` per conversation.
 - **Context management:** `trim_messages` keeps the newest ~5000 tokens of history.
-- **Loop guard:** after 4 rounds of tool calls in one turn (`MAX_TOOL_ROUNDS`), the agent node calls the model with tools disabled and an instruction to answer from what it already has. Without it, an eager model can keep re-searching until LangGraph's recursion limit stops the run with an error (this happened on the "copyright line" sample).
+- **Loop guard:** after 4 rounds of tool calls in one turn (`MAX_TOOL_ROUNDS`), the agent node stops offering tools. It pastes the tool results into the prompt as plain text and asks the model, with a prompt that doesn't mention tools, to answer from them. The same path handles a tool call the API rejects, such as a made-up tool name. Without the guard, an eager model can keep searching until LangGraph's recursion limit stops the run with an error, which happened on the "copyright line" sample.
 
 ![Agent graph](outputs/graph.png)
 
@@ -158,7 +175,30 @@ graph TD;
 
 `python run_samples.py` writes **[outputs/traces.md](outputs/traces.md)** (and `traces.json`): for each question, every tool the agent called, its arguments, the tool output and the final answer.
 
-<!-- After running run_samples.py, paste the summary table from the top of outputs/traces.md here -->
+These traces were made with the **cloud backend** (`openai/gpt-oss-120b` on Groq, nomic-embed-text v1.5 through fastembed), the same setup as the live demo. The graph, tools and retrieval are the same code as the local Ollama setup.
+
+| # | Needs | Question | Tools called |
+|---|---|---|---|
+| 1 | Docs only | How do I add a page to the navigation? | `search_mkdocs_docs({"query": "add page to navigation mkdocs"})` |
+| 2 | Docs only | How do I deploy my docs to GitHub Pages? | `search_mkdocs_docs({"query": "deploy to GitHub Pages mkdocs"})` |
+| 3 | Docs + screenshot | How do I let users switch between light and dark mode in the mkdocs theme? | `search_mkdocs_docs({"query": "dark mode toggle material theme"})` |
+| 4 | Time only | What's today's date? | `get_time({"timezone": "local"})` |
+| 5 | Time only | What time is it in Cairo right now? | `get_time({"timezone": "Africa/Cairo"})` |
+| 6 | Both tools | Give me the `copyright` line for my mkdocs.yml with the current year. | `search_mkdocs_docs({"query": "copyright mkdocs.yml"})`, `get_time({"timezone": "local"})` |
+| 7 | No tool | Hi, what can you help me with? | none |
+| 8 | Not in the docs | How do I make MkDocs send me an email after every build? | `search_mkdocs_docs({"query": "email after build mkdocs"})`, `search_mkdocs_docs({"query": "plugin email mkdocs"})`, `search_mkdocs_docs({"query": "email notification mkdocs build"})`, `search_mkdocs_docs({"query": "post build hook mkdocs plugin"})` |
+
+- Each question used the tools it needs: docs only, time only, both (6), none (7).
+- **6 (both tools):** the agent searched for the `copyright` setting, called `get_time` for the year, and answered `copyright: "© 2026 Your Name or Organization"` with the source link.
+- **8 (not in the docs):** the agent searched 4 times, hit the loop guard, and was made to answer. It said MkDocs has no built-in email option and showed an `on_post_build` hook instead of inventing a setting.
+
+**Choosing the cloud model.** All 8 samples, run on each chat model the Groq key offers:
+
+| Model | Result |
+|---|---|
+| `openai/gpt-oss-20b` | 7/8. On question 8 it kept searching and its forced answer failed (it calls a tool even when none is offered). |
+| `openai/gpt-oss-120b` | **8/8**, usually one search per question. Chosen as the default. |
+| `qwen/qwen3.8-27b` | 7/8. On question 8 it called a tool that doesn't exist (`search_mkdocs_themes`), which Groq rejects. The agent now answers without tools when that happens.
 
 ---
 
@@ -183,7 +223,7 @@ Free hosts can't run Ollama, so the hosted demo uses the **cloud backend** (`BAC
 
 | | Local (default) | Cloud demo |
 |---|---|---|
-| Chat model | `qwen3:4b-instruct` (Ollama) | `openai/gpt-oss-20b` on Groq's free API |
+| Chat model | `qwen3:4b-instruct` (Ollama) | `openai/gpt-oss-120b` on Groq's free API |
 | Text embeddings | `nomic-embed-text` (Ollama) | the same nomic-embed-text v1.5, in-process (fastembed, ONNX) |
 | Images | CLIP | CLIP |
 | Vector DB | `chroma_db/`, built by `ingest.py` | `chroma_db_cloud/`, built on first start |
@@ -196,3 +236,5 @@ To deploy your own: at [share.streamlit.io](https://share.streamlit.io) choose t
 
 - Small models are fragile at chaining tools. `qwen3:4b-instruct` sometimes answers from memory instead of searching. Set `CHAT_MODEL=qwen3:14b` for more reliable tool use.
 - CLIP is weak on screenshots of text (UI, terminals), so image matches are a hint, not a guarantee.
+- CLIP's text-to-image scores sit in a narrow band (0.24 to 0.34 here), so a fixed cutoff lets some unrelated screenshots through. A higher cutoff (about 0.30) hides most of them but also drops some good matches.
+- The agent's answers can vary a little between runs, even at temperature 0 (for example, how many searches it makes).

@@ -47,9 +47,24 @@ def build_text_store(chunks):
     return store
 
 
+MKDOCS_WORDS = re.compile(r"\bmkdocs(\.ya?ml)?\b", re.IGNORECASE)
+
+
+def clean_query(query: str) -> str:
+    """Drop "mkdocs" / "mkdocs.yml" from a search query.
+
+    Every chunk is about MkDocs, so the word carries no information, but it pulls results toward
+    chunks that repeat it (the theme *named* "mkdocs"). Models add it to almost every query:
+    "copyright mkdocs.yml" missed the copyright section entirely, "copyright" ranks it first.
+    """
+    cleaned = " ".join(MKDOCS_WORDS.sub(" ", query).split())
+    return cleaned if len(cleaned) >= 3 else query
+
+
 def search_text(query: str, k: int = config.TOP_K):
     """Return [(Document, similarity)] best first."""
-    return [(doc, 1 - dist) for doc, dist in text_store().similarity_search_with_score(query, k=k)]
+    hits = text_store().similarity_search_with_score(clean_query(query), k=k)
+    return [(doc, 1 - dist) for doc, dist in hits]
 
 
 # ---------- images (bonus 1) ----------
